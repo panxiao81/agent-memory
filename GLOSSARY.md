@@ -21,3 +21,7 @@ Not to be confused with: 遗忘（forget）—— 针对单条记忆、由一次
 ## 彻底删除（purge）
 由人通过管理命令立即、不可恢复地删除一条记忆及其历史和向量，用于误记了密钥等必须马上删掉的情况。不对模型开放。
 Not to be confused with: 遗忘（forget）—— 可以恢复。
+
+## 写入者（actor）
+一次改动是谁做的，记在每条记忆和每个事件上。取自经过校验的访问令牌，格式为 `<client_id>|<sub>`：`client_id` 是 iam-login 登记的客户端（CIMD 客户端是其元数据文档的 URL），`sub` 是用户在 iam-login 里稳定不变的 UUID。只作出处，模型不能自报，也不能在工具参数里改。
+Not to be confused with: 记忆域 —— 写入者说"谁写的"，记忆域说"属于哪种用途"；`source_kind` —— 说"以什么方式写入"，由服务端按调用路径决定。
