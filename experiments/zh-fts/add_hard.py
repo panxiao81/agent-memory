@@ -1,0 +1,61 @@
+import json
+d = json.load(open("dataset.json"))
+neg = [
+ "公司预付款流程要走两级审批，财务每月对账一次",
+ "会员卡余额可以转赠给家人，但不能提现",
+ "春天去京都看樱花，提前一个月订旅馆",
+ "节日礼物给父母寄了茶叶和保温杯",
+ "回家路上顺便取快递，驿站晚上九点关门",
+ "机票比价网站经常在周二放出低价",
+ "晚会的节目单已经发到群里了",
+ "午饭在公司食堂吃，安排在十二点半",
+ "饭团在便利店买，三角形包装要按顺序撕开",
+ "记事本应用换成了纯文本文件，同步用 Syncthing",
+ "忆苦思甜是小时候常听到的一句话",
+ "租房合同明年三月到期，房东说可以续租",
+ "隔离霜要在防晒之后用，化妆品放在抽屉里",
+ "音乐会的票是在 Lawson 店头机器上买的",
+ "编程比赛的题目里有一道动态规划",
+ "进化论的书读到一半，讲的是自然选择",
+ "模型飞机周末在河边试飞，电池要提前充好",
+ "默认浏览器设成 Firefox，书签同步关掉了",
+ "额度提升需要信用卡账单连续六个月正常",
+ "证书过期提醒设在到期前三十天",
+ "签发护照需要两周，照片要白底",
+ "扩展坞插上之后外接显示器会闪一下",
+ "测试版的 App 在 TestFlight 里，邀请码已经用完",
+ "命令行里 history 查不到之前的输入，因为开了隐私模式",
+ "批准请假要提前三天在系统里提交",
+ "折叠自行车放在玄关，链条需要上油",
+ "integration of the new router into the rack took an afternoon",
+ "the lint roller is in the second drawer",
+ "comments on the blog post were mostly about pricing",
+ "申告漏れの指摘を受けた知人の話を聞いた",
+ "スーパーの特売日は毎週水曜日",
+ "看板娘是咖啡店的猫，名字叫豆豆",
+ "自营农场的鸡蛋每周送一次",
+ "裸辞之后休息了一个月才开始找工作",
+ "符号学的课程作业要写一篇短论文",
+ "链接分享出去之前要检查权限设置",
+ "税务局的电话一直占线，最后去了窗口",
+ "备份硬盘放在公司抽屉里，每个月更新一次",
+ "服务器机柜的风扇太吵，换成了静音型号",
+ "数据库课的期末作业是设计一个图书馆系统",
+]
+base = 101
+for i, t in enumerate(neg):
+    d["memories"].append({"id": base + i, "content": t})
+d["queries"] += [
+ {"q": "晚饭", "rel": [14], "cat": "boundary"},
+ {"q": "看板", "rel": [12], "cat": "boundary"},
+ {"q": "签发", "rel": [5, 6], "cat": "boundary"},
+ {"q": "额度", "rel": [1, 2, 3], "cat": "boundary"},
+ {"q": "证书", "rel": [5, 6], "cat": "boundary"},
+ {"q": "折叠", "rel": [35], "cat": "boundary"},
+ {"q": "测试命令", "rel": [18], "cat": "boundary"},
+ {"q": "补货", "rel": [13], "cat": "boundary"},
+ {"q": "申告", "rel": [15], "cat": "boundary"},
+ {"q": "符号", "rel": [36], "cat": "boundary"},
+]
+json.dump(d, open("dataset.json", "w"), ensure_ascii=False, indent=1)
+print(len(d["memories"]), len(d["queries"]))
