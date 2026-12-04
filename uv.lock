@@ -23,6 +23,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "joserfc" },
     { name = "pytest" },
     { name = "pytest-httpserver" },
     { name = "ruff" },
@@ -41,6 +42,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "joserfc", specifier = ">=1.8.0" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "pytest-httpserver", specifier = ">=1.2.1" },
     { name = "ruff", specifier = ">=0.17.6" },

@@ -476,6 +476,16 @@ class MemoryStore:
             ),
         )
 
+    def ping(self, timeout_seconds: float = 3.0) -> None:
+        """Raise if the database cannot answer within roughly ``timeout_seconds``."""
+        with self._pool.connection(timeout=timeout_seconds) as conn:
+            conn.execute(
+                "SELECT set_config('statement_timeout', %s, false)",
+                [str(int(timeout_seconds * 1000))],
+            )
+            conn.execute("SELECT 1")
+            conn.execute("RESET statement_timeout")
+
     # -- internals ------------------------------------------------------------
 
     @contextmanager
