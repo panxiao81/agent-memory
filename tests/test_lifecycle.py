@@ -2,6 +2,7 @@ import time
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
+import psycopg
 import pytest
 
 from agent_memory.model import (
@@ -186,8 +187,6 @@ def test_history_filters_by_actor_batch_and_time(store):
 
 
 def test_event_log_is_append_only(store, database):
-    import psycopg
-
     remember(store, "Fact")
     with psycopg.connect(database) as conn, pytest.raises(psycopg.errors.RaiseException):
         conn.execute("UPDATE memory_event SET reason = 'rewritten'")
