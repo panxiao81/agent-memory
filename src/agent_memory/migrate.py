@@ -13,11 +13,14 @@ def migrate(database_url: str) -> int:
     """
     backend = get_backend(_yoyo_url(database_url))
     migrations = read_migrations(str(MIGRATIONS_DIR))
-    with backend.lock():
-        to_apply = backend.to_apply(migrations)
-        if to_apply:
-            backend.apply_migrations(to_apply)
-    return len(to_apply)
+    try:
+        with backend.lock():
+            to_apply = backend.to_apply(migrations)
+            if to_apply:
+                backend.apply_migrations(to_apply)
+        return len(to_apply)
+    finally:
+        backend.connection.close()
 
 
 def _yoyo_url(database_url: str) -> str:
