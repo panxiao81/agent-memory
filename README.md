@@ -12,7 +12,7 @@ Design and its reasons: `docs/design/memory-system.md` (backed by the notes in
 - `src/agent_memory/store.py` — `MemoryStore`: remember / forget / invalidate / restore /
   get / history / search / core / backfill_embeddings.
 - `src/agent_memory/embedding.py` — `Embedder` interface and the OpenAI-compatible
-  `/v1/embeddings` client (`HttpEmbedder.from_env()` reads `AGENT_MEMORY_EMBEDDINGS_URL`,
+  `/v1/embeddings` client (`OpenAIEmbedder.from_env()` reads `AGENT_MEMORY_EMBEDDINGS_URL`,
   `AGENT_MEMORY_EMBEDDINGS_API_KEY`, `AGENT_MEMORY_EMBEDDINGS_MODEL`).
 
 The MCP server, `memctl`, auth and deployment come in later changes.
