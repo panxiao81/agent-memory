@@ -4,7 +4,7 @@ Shared long-term memory for AI agents (Claude Code, Codex, agy, a personal agent
 a PostgreSQL store of flat facts with provenance, validity ranges and an append-only
 event log, searched with PGroonga full text plus vectors fused by RRF.
 
-Design and its reasons: `docs/design/个人代理记忆系统设计.md` (backed by the notes in
+Design and its reasons: `docs/design/memory-system.md` (backed by the notes in
 `docs/research/` and the full-text experiment in `experiments/zh-fts/`), decisions in
 `docs/adr/`, terms in `GLOSSARY.md`. This repo currently holds the storage layer:
 
