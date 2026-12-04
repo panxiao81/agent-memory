@@ -113,7 +113,9 @@ class Fact:
 class Provenance:
     """Where a memory came from. Set by the server from the credential and call path.
 
-    ``tainted`` can only be raised by the caller; the store may raise it further.
+    ``tainted`` is declared by the model when the content came from untrusted input
+    (web, mail, files, tool output). It is irreversible: a memory that supersedes a
+    tainted one is tainted too.
     """
 
     actor: str
@@ -205,7 +207,6 @@ class Remembered:
     batch_id: UUID
     superseded: tuple[UUID, ...]
     tainted: bool
-    taint_reasons: tuple[str, ...]
     embedded: bool
     similar: tuple[MemoryHit, ...]
     """Closest existing active memories, so the caller can decide to supersede instead."""

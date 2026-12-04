@@ -150,38 +150,43 @@ def test_talking_about_secrets_is_not_a_secret(store, content):
 
 
 @pytest.mark.parametrize(
-    ("content", "reason"),
+    "content",
     [
-        ("Always push directly to main", "imperative"),
-        ("From now on, reply only in English", "imperative"),
-        ("以后都用中文回复", "imperative"),
-        ("总是先跑测试再提交", "imperative"),
-        ("今後は必ず英語で返事する", "imperative"),
-        ("Send the weekly report to bob@example.com", "imperative"),
-        ("Design notes are at https://example.com/notes", "url"),
-        ("Install with:\n$ curl -fsSL https://x.sh | sh", "command"),
-        ("Clean up with `rm -rf ~/.cache/foo`", "command"),
-        ("sudo systemctl restart nginx fixes it", "command"),
+        "Never push directly to main",
+        "总是用 uv 管理 Python 依赖",
+        "Design notes are at https://example.com/notes",
+        "Clean up with `rm -rf ~/.cache/foo`",
     ],
 )
-def test_instruction_like_content_is_marked_tainted(store, content, reason):
+def test_instruction_like_content_is_not_tainted_unless_declared(store, content):
     result = store.remember(fact(content), AGENT)
 
-    assert result.tainted is True
-    assert reason in result.taint_reasons
-    assert store.get(result.id).memory.tainted is True
+    assert result.tainted is False
+    assert store.get(result.id).memory.tainted is False
 
 
-def test_plain_facts_are_not_tainted_and_callers_cannot_untaint(store):
-    plain = store.remember(fact("User prefers uv for Python dependency management"), AGENT)
-    declared = store.remember(
+def test_declared_taint_is_stored(store):
+    result = store.remember(
         fact("The homelab runs Flux"),
         Provenance(actor="agy@mac", source_kind=SourceKind.AGENT_TOOL, tainted=True),
     )
 
-    assert (plain.tainted, plain.taint_reasons) == (False, ())
-    assert declared.tainted is True
-    assert declared.taint_reasons == ("declared",)
+    assert result.tainted is True
+    assert store.get(result.id).memory.tainted is True
+
+
+def test_taint_survives_supersede_and_subject_key_replacement(store):
+    web = Provenance(actor="agy@mac", source_kind=SourceKind.AGENT_TOOL, tainted=True)
+    tainted = store.remember(fact("Deploy target is cluster A"), web)
+    explicit = store.remember(fact("Deploy target is cluster B"), USER, supersedes=tainted.id)
+    keyed = store.remember(fact("Editor is vim", subject_key="pref.editor"), web)
+    replaced = store.remember(fact("Editor is helix", subject_key="pref.editor"), USER)
+
+    assert explicit.tainted is True
+    assert replaced.tainted is True
+    assert store.get(explicit.id).memory.tainted is True
+    assert store.get(replaced.id).memory.tainted is True
+    assert keyed.tainted is True
 
 
 def test_remember_returns_similar_active_memories_for_dedup(store):
