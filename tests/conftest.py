@@ -9,6 +9,10 @@ import pytest
 from testcontainers.community.postgres import PostgresContainer
 from testcontainers.core.image import DockerImage
 
+from agent_memory.migrate import migrate
+from agent_memory.store import MemoryStore
+from tests.fakes import FakeEmbedder
+
 ROOT = Path(__file__).resolve().parents[1]
 IMAGE_TAG = "agent-memory-pg:test"
 
@@ -38,7 +42,12 @@ def postgres() -> Iterator[PostgresContainer]:
         clean_up=False,
         network_mode="host",
     ).build()
-    with PostgresContainer(IMAGE_TAG, driver=None) as container:
+    # Durability is irrelevant for throwaway test databases; skipping fsync keeps
+    # per-test CREATE DATABASE + migration fast.
+    container = PostgresContainer(IMAGE_TAG, driver=None).with_command(
+        "postgres -c fsync=off -c synchronous_commit=off -c full_page_writes=off"
+    )
+    with container:
         yield container
 
 
@@ -50,3 +59,19 @@ def empty_database(postgres: PostgresContainer) -> str:
     with psycopg.connect(admin_url, autocommit=True) as conn:
         conn.execute(f'CREATE DATABASE "{name}"')
     return admin_url.rsplit("/", 1)[0] + f"/{name}"
+
+
+@pytest.fixture
+def database(empty_database: str) -> str:
+    migrate(empty_database)
+    return empty_database
+
+
+@pytest.fixture
+def embedder() -> FakeEmbedder:
+    return FakeEmbedder()
+
+
+@pytest.fixture
+def store(database: str, embedder: FakeEmbedder) -> MemoryStore:
+    return MemoryStore(database, embedder)
