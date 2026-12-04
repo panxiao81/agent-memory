@@ -2,16 +2,12 @@
 
 from __future__ import annotations
 
-import logging
 import os
-import time
 from collections.abc import Sequence
 from enum import StrEnum
 from typing import Protocol
 
-import httpx
-
-log = logging.getLogger(__name__)
+import openai
 
 DIMENSIONS = 1024
 """Must match memory_embedding.embedding halfvec(1024)."""
@@ -43,51 +39,47 @@ class Embedder(Protocol):
         ...
 
 
-_RETRYABLE_STATUS = frozenset({408, 409, 425, 429, 500, 502, 503, 504})
+class OpenAIEmbedder:
+    """Client for an OpenAI-compatible /v1/embeddings; retries and backoff come from the SDK."""
 
-
-class HttpEmbedder:
     def __init__(
         self,
         base_url: str,
-        api_key: str | None = None,
+        api_key: str,
         model: str = DEFAULT_MODEL,
         *,
         query_prompt: str = QWEN3_QUERY_PROMPT,
-        timeout: httpx.Timeout | None = None,
-        attempts: int = 3,
-        backoff_seconds: float = 0.5,
-        transport: httpx.BaseTransport | None = None,
+        timeout: float = 10.0,
+        max_retries: int = 2,
     ) -> None:
-        if attempts < 1:
-            raise ValueError("attempts must be >= 1")
-        self.base_url = base_url.rstrip("/")
         self._model = model
         self._query_prompt = query_prompt
-        self._attempts = attempts
-        self._backoff = backoff_seconds
-        headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
-        self._client = httpx.Client(
-            headers=headers,
-            timeout=timeout or httpx.Timeout(10.0, connect=3.0),
-            transport=transport,
+        # Explicit base_url/api_key so OPENAI_* variables in the environment never redirect us;
+        # explicit timeout because the SDK default is 10 minutes.
+        self._client = openai.OpenAI(
+            base_url=base_url, api_key=api_key, timeout=timeout, max_retries=max_retries
         )
 
     @classmethod
-    def from_env(cls) -> HttpEmbedder:
+    def from_env(cls) -> OpenAIEmbedder:
         """AGENT_MEMORY_EMBEDDINGS_URL (…/v1), _API_KEY, and optional _MODEL."""
         url = os.environ.get("AGENT_MEMORY_EMBEDDINGS_URL")
-        if not url:
-            raise ValueError("AGENT_MEMORY_EMBEDDINGS_URL is not set")
+        key = os.environ.get("AGENT_MEMORY_EMBEDDINGS_API_KEY")
+        if not url or not key:
+            raise ValueError("AGENT_MEMORY_EMBEDDINGS_URL and _API_KEY must be set")
         return cls(
             base_url=url,
-            api_key=os.environ.get("AGENT_MEMORY_EMBEDDINGS_API_KEY"),
+            api_key=key,
             model=os.environ.get("AGENT_MEMORY_EMBEDDINGS_MODEL", DEFAULT_MODEL),
         )
 
     @property
     def model(self) -> str:
         return self._model
+
+    @property
+    def base_url(self) -> str:
+        return str(self._client.base_url)
 
     def close(self) -> None:
         self._client.close()
@@ -98,46 +90,19 @@ class HttpEmbedder:
         inputs = (
             [self._query_prompt + t for t in texts] if purpose is Purpose.QUERY else list(texts)
         )
-        body = self._post({"model": self._model, "input": inputs})
-        return _parse_vectors(body, expected=len(texts))
-
-    def _post(self, payload: dict) -> object:
-        url = f"{self.base_url}/embeddings"
-        last_error = ""
-        for attempt in range(1, self._attempts + 1):
-            try:
-                response = self._client.post(url, json=payload)
-            except httpx.TransportError as e:
-                last_error = f"{type(e).__name__}: {e}"
-            else:
-                if response.is_success:
-                    try:
-                        return response.json()
-                    except ValueError as e:
-                        raise EmbeddingUnavailable(f"{url}: response is not JSON") from e
-                last_error = f"HTTP {response.status_code}: {response.text[:200]}"
-                if response.status_code not in _RETRYABLE_STATUS:
-                    break
-            if attempt < self._attempts:
-                log.warning(
-                    "embeddings attempt %d/%d failed (%s); retrying",
-                    attempt,
-                    self._attempts,
-                    last_error,
-                )
-                time.sleep(self._backoff * 2 ** (attempt - 1))
-        raise EmbeddingUnavailable(f"{url}: {last_error}")
-
-
-def _parse_vectors(body: object, expected: int) -> list[list[float]]:
-    try:
-        data = sorted(body["data"], key=lambda d: d["index"])  # type: ignore[index]
-        vectors = [[float(x) for x in d["embedding"]] for d in data]
-    except (TypeError, KeyError, ValueError) as e:
-        raise EmbeddingUnavailable(f"malformed embeddings response: {e!r}") from e
-    if len(vectors) != expected:
-        raise EmbeddingUnavailable(f"expected {expected} vectors, got {len(vectors)}")
-    for v in vectors:
-        if len(v) != DIMENSIONS:
-            raise EmbeddingUnavailable(f"expected {DIMENSIONS} dimensions, got {len(v)}")
-    return vectors
+        try:
+            response = self._client.embeddings.create(
+                model=self._model, input=inputs, encoding_format="float"
+            )
+        except openai.APIError as e:
+            raise EmbeddingUnavailable(f"{self.base_url}: {type(e).__name__}: {e}") from e
+        try:
+            vectors = [list(d.embedding) for d in sorted(response.data, key=lambda d: d.index)]
+        except (TypeError, AttributeError) as e:
+            raise EmbeddingUnavailable(f"malformed embeddings response: {e!r}") from e
+        if len(vectors) != len(texts):
+            raise EmbeddingUnavailable(f"expected {len(texts)} vectors, got {len(vectors)}")
+        for v in vectors:
+            if len(v) != DIMENSIONS:
+                raise EmbeddingUnavailable(f"expected {DIMENSIONS} dimensions, got {len(v)}")
+        return vectors
