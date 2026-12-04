@@ -1,4 +1,5 @@
 import os
+import shutil
 import subprocess
 import uuid
 from collections.abc import Iterator
@@ -31,6 +32,14 @@ def _point_testcontainers_at_docker_cli_context() -> None:
     )
     if out.returncode == 0 and out.stdout.strip():
         os.environ["DOCKER_HOST"] = out.stdout.strip()
+
+
+@pytest.fixture(scope="session", autouse=True)
+def gitleaks_on_path() -> None:
+    # Secret rejection is tested against the real scanner; a missing binary is a
+    # broken environment, not a reason to skip.
+    if shutil.which("gitleaks") is None:
+        pytest.fail("gitleaks is not on PATH; install it (e.g. `brew install gitleaks`)")
 
 
 @pytest.fixture(scope="session")

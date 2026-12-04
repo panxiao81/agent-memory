@@ -23,7 +23,6 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 from agent_memory.embedding import Embedder, EmbeddingUnavailable, Purpose
-from agent_memory.guard import find_secret
 from agent_memory.model import (
     Conflict,
     CoreMemory,
@@ -41,11 +40,11 @@ from agent_memory.model import (
     Provenance,
     Remembered,
     SearchResult,
-    SecretRejected,
     SourceKind,
     Status,
     TopicIndex,
 )
+from agent_memory.secret_scan import GitleaksScanner
 
 log = logging.getLogger(__name__)
 
@@ -68,8 +67,10 @@ class MemoryStore:
         *,
         connect_timeout_seconds: int = 5,
         statement_timeout_ms: int = 10_000,
+        secret_scanner: GitleaksScanner | None = None,
     ) -> None:
         self._url = database_url
+        self._secrets = secret_scanner or GitleaksScanner()
         self._embedder = embedder
         self._connect_timeout = connect_timeout_seconds
         self._statement_timeout = statement_timeout_ms
@@ -86,7 +87,7 @@ class MemoryStore:
     ) -> Remembered:
         """Store a new active memory, retiring ``supersedes`` and the current value of
         ``fact.subject_key`` (in any profile) in the same transaction."""
-        _reject_secrets(fact.content, *fact.tags, fact.subject_key or "")
+        self._secrets.check(fact.content, *fact.tags, fact.subject_key or "")
         vector = self._embed_or_none([fact.content], Purpose.DOCUMENT)
         batch = batch_id or uuid4()
 
@@ -326,7 +327,7 @@ class MemoryStore:
             raise InvalidInput("excerpt is empty")
         if at is not None and at.tzinfo is None:
             raise InvalidInput("at must be timezone-aware")
-        _reject_secrets(excerpt)
+        self._secrets.check(excerpt)
         with self._transaction() as conn:
             _require_profile(conn, profile)
             return conn.execute(
@@ -709,15 +710,6 @@ def _snapshot(row: Row) -> dict[str, Any]:
 
 def _iso(value: datetime | None) -> str | None:
     return value.isoformat() if value is not None else None
-
-
-def _reject_secrets(*texts: str) -> None:
-    for text in texts:
-        kind = find_secret(text)
-        if kind is not None:
-            raise SecretRejected(
-                f"content looks like it contains a {kind}; credentials are never stored"
-            )
 
 
 def _require_profile(conn: Conn, profile: str) -> None:

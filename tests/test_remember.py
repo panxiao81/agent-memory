@@ -13,6 +13,9 @@ from agent_memory.model import (
     SourceKind,
     Status,
 )
+from agent_memory.secret_scan import GitleaksScanner, SecretScanUnavailable
+from agent_memory.store import MemoryStore
+from tests.fake_secrets import FAKE_SECRETS
 
 AGENT = Provenance(actor="codex@mac", source_kind=SourceKind.AGENT_TOOL)
 USER = Provenance(actor="claude@mac", source_kind=SourceKind.USER_EXPLICIT)
@@ -114,27 +117,53 @@ def test_overriding_a_more_trusted_source_is_highlighted_in_history(store):
     assert [(e.memory_id, e.overrides_stronger_source) for e in supersede] == [(stated.id, True)]
 
 
-SECRETS = [
-    "-----BEGIN OPENSSH " + "PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEAAAAA\n-----END OPENSSH ...",
-    "-----BEGIN RSA " + "PRIVATE KEY-----\nMIIEowIBAAKCAQEA\n",
-    "the deploy token is ghp_1234567890abcdefghijklmnopqrstuvwxyzAB",
-    "github_pat_11ABCDEFG0123456789_abcdefghijklmnopqrstuvwxyz0123456789",
-    "AWS key AKIAIOSFODNN7EXAMPLE for the backup bucket",
-    "OPENAI_API_KEY=sk-proj-abcdefghijklmnopqrstuvwxyz0123456789",
-    "anthropic key sk-ant-api03-abcdefghijklmnopqrstuvwxyz0123456789",
-    "slack bot token xoxb-" + "123456789012-1234567890123-abcdefghijklmnop",
-    "bao token hvs.CAESIabcdefghijklmnopqrstuvwxyz012345",
-    "eyJhbGciOiJIUzI1NiJ9." + "eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U",
-    "db password: hunter2hunter2hunter2",
-]
-
-
-@pytest.mark.parametrize("content", SECRETS)
+@pytest.mark.parametrize("content", FAKE_SECRETS.values(), ids=FAKE_SECRETS.keys())
 def test_secrets_are_rejected_and_nothing_is_written(store, content):
-    with pytest.raises(SecretRejected):
+    with pytest.raises(SecretRejected) as caught:
         store.remember(fact(content), AGENT)
 
+    assert "gitleaks rules:" in str(caught.value)
+    assert content not in str(caught.value)
     assert store.history() == ()
+
+
+def test_secrets_hidden_in_tags_or_subject_key_are_rejected(store):
+    token = FAKE_SECRETS["github-pat"].split()[-1]
+    with pytest.raises(SecretRejected):
+        store.remember(fact("CI setup", tags=(token,)), AGENT)
+    with pytest.raises(SecretRejected):
+        store.remember(fact("CI setup", subject_key=token), AGENT)
+
+
+def test_inline_gitleaks_allow_does_not_exempt_content(store):
+    with pytest.raises(SecretRejected):
+        store.remember(fact(FAKE_SECRETS["github-pat"] + "  # gitleaks:allow"), AGENT)
+
+
+def test_write_is_rejected_when_the_secret_scanner_is_unavailable(database, embedder):
+    store = MemoryStore(database, embedder, secret_scanner=GitleaksScanner("/nonexistent/gitleaks"))
+
+    with pytest.raises(SecretScanUnavailable, match="not found"):
+        store.remember(fact("A harmless fact"), AGENT)
+    with pytest.raises(SecretScanUnavailable):
+        store.add_episode(
+            profile="coding", client="claude", session_id="s", excerpt="hi", tainted=False
+        )
+    assert store.history() == ()
+
+
+def test_write_is_rejected_when_the_secret_scanner_hangs(database, embedder, tmp_path):
+    hanging = tmp_path / "gitleaks"
+    hanging.write_text("#!/bin/sh\nsleep 5\n")
+    hanging.chmod(0o755)
+    store = MemoryStore(
+        database,
+        embedder,
+        secret_scanner=GitleaksScanner(str(hanging), timeout_seconds=0.3),
+    )
+
+    with pytest.raises(SecretScanUnavailable, match="timed out"):
+        store.remember(fact("A harmless fact"), AGENT)
 
 
 @pytest.mark.parametrize(
@@ -143,6 +172,8 @@ def test_secrets_are_rejected_and_nothing_is_written(store, content):
         "SSH keys live on the YubiKey PIV slot 9a",
         "The password manager is 1Password",
         "Tokens are issued by OpenBao and never stored in git",
+        "Rotate the API token every 90 days; never paste a secret key or password in chat",
+        "数据库密码和 token 都放在 OpenBao 里，不进 git",
     ],
 )
 def test_talking_about_secrets_is_not_a_secret(store, content):
