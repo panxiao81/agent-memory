@@ -4,9 +4,9 @@ Shared long-term memory for AI agents (Claude Code, Codex, agy, a personal agent
 a PostgreSQL store of flat facts with provenance, validity ranges and an append-only
 event log, searched with PGroonga full text plus vectors fused by RRF.
 
-The design and its reasons live in the research repo
-(`personal-agent-research`: `reports/个人代理记忆系统设计.md`, `GLOSSARY.md`,
-`docs/adr/0001-记忆域不是访问边界.md`). This repo currently holds the storage layer:
+Design and its reasons: `docs/design/个人代理记忆系统设计.md` (backed by the notes in
+`docs/research/` and the full-text experiment in `experiments/zh-fts/`), decisions in
+`docs/adr/`, terms in `GLOSSARY.md`. This repo currently holds the storage layer:
 
 - `src/agent_memory/migrations/` — schema (yoyo); apply with `agent_memory.migrate.migrate(url)`.
 - `src/agent_memory/store.py` — `MemoryStore`: remember / forget / invalidate / restore /
