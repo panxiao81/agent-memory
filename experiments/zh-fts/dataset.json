@@ -1,0 +1,599 @@
+{
+ "memories": [
+  {
+   "id": 1,
+   "content": "codex 默认模型改成 gpt-6.2-sol，astra 太吃 Plus 额度，只在明确需要时用"
+  },
+  {
+   "id": 2,
+   "content": "用户只有 ChatGPT Plus 订阅，五小时窗口很容易被 astra 吃满"
+  },
+  {
+   "id": 3,
+   "content": "Claude Max 100 刀订阅，额度基本随便跑，重活交给 Claude worker"
+  },
+  {
+   "id": 4,
+   "content": "Google AI Pro 跑 Gemini Neon 和更小的模型基本够用"
+  },
+  {
+   "id": 5,
+   "content": "homelab 用 OpenBao 的 SSH CA 签发证书，vssh 通过 YubiKey PIV 9a 签名"
+  },
+  {
+   "id": 6,
+   "content": "GitHub 的 SSH 只用 FIDO2 密钥，其他主机走 Bao 签发的短期证书"
+  },
+  {
+   "id": 7,
+   "content": "PostgreSQL 在 homelab 是裸机部署，不用 CloudNativePG，装扩展很方便"
+  },
+  {
+   "id": 8,
+   "content": "记忆系统不进 git，提交记录会膨胀，结构化记忆存 PostgreSQL"
+  },
+  {
+   "id": 9,
+   "content": "记忆按 profile 隔离，profile 按用途划分，本质是多租户的 tenant key"
+  },
+  {
+   "id": 10,
+   "content": "黑五预付卡要清零，不想在 Amazon 留余额，凑单买じゃがりこ"
+  },
+  {
+   "id": 11,
+   "content": "Astro Bot 选 Amazon 自营，第三方卖家的盘不放心"
+  },
+  {
+   "id": 12,
+   "content": "游戏补坑队列里还有 Yōtei 和 GTA6，奖杯补坑看板放在 Muse 的 space 里"
+  },
+  {
+   "id": 13,
+   "content": "住在大阪，日常补货在ヤオヒコ，周末囤货去登美ヶ丘"
+  },
+  {
+   "id": 14,
+   "content": "21点以后吃晚饭，冰箱只冻生的食材，米饭用预约炊饭"
+  },
+  {
+   "id": 15,
+   "content": "2026年分の確定申告、提醒设在 2027 年 2 月 1 日，申报期 2 月 16 日到 3 月 15 日"
+  },
+  {
+   "id": 16,
+   "content": "春节回沈阳，1 月 27 日 KE730 转 KE833，2 月 16 日返程"
+  },
+  {
+   "id": 17,
+   "content": "备用 YubiKey 5C NFC 等 Amazon 自营上架再买"
+  },
+  {
+   "id": 18,
+   "content": "mas-sas 仓库用 uv 管理 Python，测试命令是 uv run pytest -q"
+  },
+  {
+   "id": 19,
+   "content": "mas-sas 的 issue 是本地 markdown，放在 .scratch 目录，带 Status 行"
+  },
+  {
+   "id": 20,
+   "content": "Orca 里的 agy 没有 auto mode，只能 agy acp，每条命令都要人工批准"
+  },
+  {
+   "id": 21,
+   "content": "agy --mode auto 在终端里能用，但会自己用 BypassSandbox 绕过沙箱"
+  },
+  {
+   "id": 22,
+   "content": "Orca terminal wait 返回的 exitCode 不可靠，进程退出后读不到输出"
+  },
+  {
+   "id": 23,
+   "content": "Rex 终端复用器：登录、长任务和 ssh 放在 rex pane 里，方便用户接管"
+  },
+  {
+   "id": 24,
+   "content": "computer use 显示已授权但读不到界面树时，要在系统设置里重新授权辅助功能"
+  },
+  {
+   "id": 25,
+   "content": "Prefer integration tests through real boundaries; unit tests only pin regressions"
+  },
+  {
+   "id": 26,
+   "content": "Never weaken a test or lint rule to get green; fix the check in its own commit"
+  },
+  {
+   "id": 27,
+   "content": "Code explains itself: no narration comments, keep only contracts and HACK markers"
+  },
+  {
+   "id": 28,
+   "content": "用户喜欢原则而不是 SOP 技能包，注意 skill 和 hook 的上下文成本"
+  },
+  {
+   "id": 29,
+   "content": "Muse 是 Meta 的 SaaS，云端 Linux 通过 Tailscale 访问 homelab"
+  },
+  {
+   "id": 30,
+   "content": "不喜欢 Hermes 的自进化，觉得做得不好，交互界面也不够好"
+  },
+  {
+   "id": 31,
+   "content": "Muse 的记忆和 Dash 优化得不错，Feed、Ideas、Goals 的设计适合个人 agent"
+  },
+  {
+   "id": 32,
+   "content": "音乐理解是多模态短板，想用 LLM 驱动 REAPER 做编曲，需要给模型接耳朵工具"
+  },
+  {
+   "id": 33,
+   "content": "单机 Ceph 存储机和 Xeon D 路由机装机，等确认 SAS 硬盘容量和 SSD 型号"
+  },
+  {
+   "id": 34,
+   "content": "homelab 资产系统：osquery 采集到 PostgreSQL JSONB，再用 PostgREST 暴露"
+  },
+  {
+   "id": 35,
+   "content": "dotfiles 用 GNU stow 管理，agents 包要折叠，其它包用 --no-folding"
+  },
+  {
+   "id": 36,
+   "content": "Codex 会跳过本身是符号链接的 SKILL.md，skill 目录必须是目录级链接"
+  },
+  {
+   "id": 101,
+   "content": "公司预付款流程要走两级审批，财务每月对账一次"
+  },
+  {
+   "id": 102,
+   "content": "会员卡余额可以转赠给家人，但不能提现"
+  },
+  {
+   "id": 103,
+   "content": "春天去京都看樱花，提前一个月订旅馆"
+  },
+  {
+   "id": 104,
+   "content": "节日礼物给父母寄了茶叶和保温杯"
+  },
+  {
+   "id": 105,
+   "content": "回家路上顺便取快递，驿站晚上九点关门"
+  },
+  {
+   "id": 106,
+   "content": "机票比价网站经常在周二放出低价"
+  },
+  {
+   "id": 107,
+   "content": "晚会的节目单已经发到群里了"
+  },
+  {
+   "id": 108,
+   "content": "午饭在公司食堂吃，安排在十二点半"
+  },
+  {
+   "id": 109,
+   "content": "饭团在便利店买，三角形包装要按顺序撕开"
+  },
+  {
+   "id": 110,
+   "content": "记事本应用换成了纯文本文件，同步用 Syncthing"
+  },
+  {
+   "id": 111,
+   "content": "忆苦思甜是小时候常听到的一句话"
+  },
+  {
+   "id": 112,
+   "content": "租房合同明年三月到期，房东说可以续租"
+  },
+  {
+   "id": 113,
+   "content": "隔离霜要在防晒之后用，化妆品放在抽屉里"
+  },
+  {
+   "id": 114,
+   "content": "音乐会的票是在 Lawson 店头机器上买的"
+  },
+  {
+   "id": 115,
+   "content": "编程比赛的题目里有一道动态规划"
+  },
+  {
+   "id": 116,
+   "content": "进化论的书读到一半，讲的是自然选择"
+  },
+  {
+   "id": 117,
+   "content": "模型飞机周末在河边试飞，电池要提前充好"
+  },
+  {
+   "id": 118,
+   "content": "默认浏览器设成 Firefox，书签同步关掉了"
+  },
+  {
+   "id": 119,
+   "content": "额度提升需要信用卡账单连续六个月正常"
+  },
+  {
+   "id": 120,
+   "content": "证书过期提醒设在到期前三十天"
+  },
+  {
+   "id": 121,
+   "content": "签发护照需要两周，照片要白底"
+  },
+  {
+   "id": 122,
+   "content": "扩展坞插上之后外接显示器会闪一下"
+  },
+  {
+   "id": 123,
+   "content": "测试版的 App 在 TestFlight 里，邀请码已经用完"
+  },
+  {
+   "id": 124,
+   "content": "命令行里 history 查不到之前的输入，因为开了隐私模式"
+  },
+  {
+   "id": 125,
+   "content": "批准请假要提前三天在系统里提交"
+  },
+  {
+   "id": 126,
+   "content": "折叠自行车放在玄关，链条需要上油"
+  },
+  {
+   "id": 127,
+   "content": "integration of the new router into the rack took an afternoon"
+  },
+  {
+   "id": 128,
+   "content": "the lint roller is in the second drawer"
+  },
+  {
+   "id": 129,
+   "content": "comments on the blog post were mostly about pricing"
+  },
+  {
+   "id": 130,
+   "content": "申告漏れの指摘を受けた知人の話を聞いた"
+  },
+  {
+   "id": 131,
+   "content": "スーパーの特売日は毎週水曜日"
+  },
+  {
+   "id": 132,
+   "content": "看板娘是咖啡店的猫，名字叫豆豆"
+  },
+  {
+   "id": 133,
+   "content": "自营农场的鸡蛋每周送一次"
+  },
+  {
+   "id": 134,
+   "content": "裸辞之后休息了一个月才开始找工作"
+  },
+  {
+   "id": 135,
+   "content": "符号学的课程作业要写一篇短论文"
+  },
+  {
+   "id": 136,
+   "content": "链接分享出去之前要检查权限设置"
+  },
+  {
+   "id": 137,
+   "content": "税务局的电话一直占线，最后去了窗口"
+  },
+  {
+   "id": 138,
+   "content": "备份硬盘放在公司抽屉里，每个月更新一次"
+  },
+  {
+   "id": 139,
+   "content": "服务器机柜的风扇太吵，换成了静音型号"
+  },
+  {
+   "id": 140,
+   "content": "数据库课的期末作业是设计一个图书馆系统"
+  }
+ ],
+ "queries": [
+  {
+   "q": "预付卡余额",
+   "rel": [
+    10
+   ],
+   "cat": "zh"
+  },
+  {
+   "q": "晚饭怎么安排",
+   "rel": [
+    14
+   ],
+   "cat": "zh"
+  },
+  {
+   "q": "春节回家机票",
+   "rel": [
+    16
+   ],
+   "cat": "zh"
+  },
+  {
+   "q": "记忆存在哪里",
+   "rel": [
+    8
+   ],
+   "cat": "zh"
+  },
+  {
+   "q": "多租户隔离",
+   "rel": [
+    9
+   ],
+   "cat": "zh"
+  },
+  {
+   "q": "音乐编曲",
+   "rel": [
+    32
+   ],
+   "cat": "zh"
+  },
+  {
+   "q": "自进化",
+   "rel": [
+    30
+   ],
+   "cat": "zh"
+  },
+  {
+   "q": "codex 默认模型",
+   "rel": [
+    1
+   ],
+   "cat": "mixed"
+  },
+  {
+   "q": "Plus 额度",
+   "rel": [
+    1,
+    2
+   ],
+   "cat": "mixed"
+  },
+  {
+   "q": "Bao 签发证书",
+   "rel": [
+    5,
+    6
+   ],
+   "cat": "mixed"
+  },
+  {
+   "q": "PostgreSQL 扩展",
+   "rel": [
+    7
+   ],
+   "cat": "mixed"
+  },
+  {
+   "q": "agy 批准",
+   "rel": [
+    20
+   ],
+   "cat": "mixed"
+  },
+  {
+   "q": "Orca exitCode",
+   "rel": [
+    22
+   ],
+   "cat": "mixed"
+  },
+  {
+   "q": "uv 测试命令",
+   "rel": [
+    18
+   ],
+   "cat": "mixed"
+  },
+  {
+   "q": "Muse 记忆",
+   "rel": [
+    31,
+    29
+   ],
+   "cat": "mixed"
+  },
+  {
+   "q": "stow 折叠",
+   "rel": [
+    35
+   ],
+   "cat": "mixed"
+  },
+  {
+   "q": "integration tests",
+   "rel": [
+    25
+   ],
+   "cat": "en"
+  },
+  {
+   "q": "lint rule",
+   "rel": [
+    26
+   ],
+   "cat": "en"
+  },
+  {
+   "q": "comments",
+   "rel": [
+    27
+   ],
+   "cat": "en"
+  },
+  {
+   "q": "確定申告",
+   "rel": [
+    15
+   ],
+   "cat": "ja"
+  },
+  {
+   "q": "じゃがりこ",
+   "rel": [
+    10
+   ],
+   "cat": "ja"
+  },
+  {
+   "q": "ヤオヒコ",
+   "rel": [
+    13
+   ],
+   "cat": "ja"
+  },
+  {
+   "q": "补坑看板",
+   "rel": [
+    12
+   ],
+   "cat": "neologism"
+  },
+  {
+   "q": "自营",
+   "rel": [
+    11,
+    17
+   ],
+   "cat": "neologism"
+  },
+  {
+   "q": "裸机",
+   "rel": [
+    7
+   ],
+   "cat": "neologism"
+  },
+  {
+   "q": "符号链接",
+   "rel": [
+    36
+   ],
+   "cat": "neologism"
+  },
+  {
+   "q": "个人报税",
+   "rel": [
+    15
+   ],
+   "cat": "paraphrase"
+  },
+  {
+   "q": "安全密钥备份",
+   "rel": [
+    17
+   ],
+   "cat": "paraphrase"
+  },
+  {
+   "q": "哪个模型最省钱",
+   "rel": [
+    4,
+    1
+   ],
+   "cat": "paraphrase"
+  },
+  {
+   "q": "家里服务器的数据库",
+   "rel": [
+    7
+   ],
+   "cat": "paraphrase"
+  },
+  {
+   "q": "晚饭",
+   "rel": [
+    14
+   ],
+   "cat": "boundary"
+  },
+  {
+   "q": "看板",
+   "rel": [
+    12
+   ],
+   "cat": "boundary"
+  },
+  {
+   "q": "签发",
+   "rel": [
+    5,
+    6
+   ],
+   "cat": "boundary"
+  },
+  {
+   "q": "额度",
+   "rel": [
+    1,
+    2,
+    3
+   ],
+   "cat": "boundary"
+  },
+  {
+   "q": "证书",
+   "rel": [
+    5,
+    6
+   ],
+   "cat": "boundary"
+  },
+  {
+   "q": "折叠",
+   "rel": [
+    35
+   ],
+   "cat": "boundary"
+  },
+  {
+   "q": "测试命令",
+   "rel": [
+    18
+   ],
+   "cat": "boundary"
+  },
+  {
+   "q": "补货",
+   "rel": [
+    13
+   ],
+   "cat": "boundary"
+  },
+  {
+   "q": "申告",
+   "rel": [
+    15
+   ],
+   "cat": "boundary"
+  },
+  {
+   "q": "符号",
+   "rel": [
+    36
+   ],
+   "cat": "boundary"
+  }
+ ]
+}
