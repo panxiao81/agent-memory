@@ -267,7 +267,7 @@ class MemoryStore:
                 target_state = (
                     _State.from_json(event["before"])
                     if event["before"] is not None
-                    else current_state.retired(Status.FORGOTTEN)
+                    else current_state.with_status(Status.FORGOTTEN)
                 )
                 try:
                     with conn.transaction():
@@ -679,7 +679,7 @@ class _State:
             datetime.fromisoformat(data["retired_at"]) if data["retired_at"] else None,
         )
 
-    def retired(self, status: Status) -> _State:
+    def with_status(self, status: Status) -> _State:
         return _State(status, self.valid_from, self.valid_to, None)
 
 
