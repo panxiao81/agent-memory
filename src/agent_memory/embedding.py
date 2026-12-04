@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 from collections.abc import Sequence
 from enum import StrEnum
 from typing import Protocol
@@ -58,19 +57,6 @@ class OpenAIEmbedder:
         # explicit timeout because the SDK default is 10 minutes.
         self._client = openai.OpenAI(
             base_url=base_url, api_key=api_key, timeout=timeout, max_retries=max_retries
-        )
-
-    @classmethod
-    def from_env(cls) -> OpenAIEmbedder:
-        """AGENT_MEMORY_EMBEDDINGS_URL (…/v1), _API_KEY, and optional _MODEL."""
-        url = os.environ.get("AGENT_MEMORY_EMBEDDINGS_URL")
-        key = os.environ.get("AGENT_MEMORY_EMBEDDINGS_API_KEY")
-        if not url or not key:
-            raise ValueError("AGENT_MEMORY_EMBEDDINGS_URL and _API_KEY must be set")
-        return cls(
-            base_url=url,
-            api_key=key,
-            model=os.environ.get("AGENT_MEMORY_EMBEDDINGS_MODEL", DEFAULT_MODEL),
         )
 
     @property
