@@ -116,25 +116,6 @@ def test_rejects_wrong_shaped_responses(httpserver: HTTPServer, data):
         _embedder(httpserver).embed(["x"], Purpose.DOCUMENT)
 
 
-def test_from_env_reads_url_model_and_key(monkeypatch):
-    monkeypatch.setenv("AGENT_MEMORY_EMBEDDINGS_URL", "https://ai.example/v1")
-    monkeypatch.setenv("AGENT_MEMORY_EMBEDDINGS_API_KEY", "secret")
-    monkeypatch.delenv("AGENT_MEMORY_EMBEDDINGS_MODEL", raising=False)
-
-    embedder = OpenAIEmbedder.from_env()
-
-    assert embedder.model == "qwen3-embedding-0.6b"
-    assert embedder.base_url.rstrip("/") == "https://ai.example/v1"
-
-
-def test_from_env_requires_a_key(monkeypatch):
-    monkeypatch.setenv("AGENT_MEMORY_EMBEDDINGS_URL", "https://ai.example/v1")
-    monkeypatch.delenv("AGENT_MEMORY_EMBEDDINGS_API_KEY", raising=False)
-
-    with pytest.raises(ValueError):
-        OpenAIEmbedder.from_env()
-
-
 def test_rejects_a_body_that_is_not_an_embeddings_list(httpserver: HTTPServer):
     httpserver.expect_request("/v1/embeddings").respond_with_json({"unexpected": True})
 

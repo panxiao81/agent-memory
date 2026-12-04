@@ -35,11 +35,6 @@ class GitleaksScanner:
         self._workdir = tempfile.mkdtemp(prefix="agent-memory-gitleaks-")
         self._env = {k: v for k, v in os.environ.items() if not k.startswith("GITLEAKS")}
 
-    @classmethod
-    def from_env(cls) -> GitleaksScanner:
-        """AGENT_MEMORY_GITLEAKS_BIN overrides the binary (default: gitleaks on PATH)."""
-        return cls(os.environ.get("AGENT_MEMORY_GITLEAKS_BIN", "gitleaks"))
-
     def check(self, *texts: str) -> None:
         """Raise SecretRejected naming the matched rule ids (never the matched text),
         or SecretScanUnavailable if gitleaks could not give a verdict."""
