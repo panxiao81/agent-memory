@@ -1,0 +1,37 @@
+# agent-memory
+
+Shared long-term memory for AI agents (Claude Code, Codex, agy, a personal agent):
+a PostgreSQL store of flat facts with provenance, validity ranges and an append-only
+event log, searched with PGroonga full text plus vectors fused by RRF.
+
+The design and its reasons live in the research repo
+(`personal-agent-research`: `reports/个人代理记忆系统设计.md`, `GLOSSARY.md`,
+`docs/adr/0001-记忆域不是访问边界.md`). This repo currently holds the storage layer:
+
+- `src/agent_memory/migrations/` — schema (yoyo); apply with `agent_memory.migrate.migrate(url)`.
+- `src/agent_memory/store.py` — `MemoryStore`: remember / forget / invalidate / restore /
+  get / history / search / core / backfill_embeddings.
+- `src/agent_memory/embedding.py` — `Embedder` interface and the OpenAI-compatible
+  `/v1/embeddings` client (`HttpEmbedder.from_env()` reads `AGENT_MEMORY_EMBEDDINGS_URL`,
+  `AGENT_MEMORY_EMBEDDINGS_API_KEY`, `AGENT_MEMORY_EMBEDDINGS_MODEL`).
+
+The MCP server, `memctl`, auth and deployment come in later changes.
+
+## Requirements
+
+PostgreSQL 18 with the `vector` (pgvector), `pgroonga` and `btree_gist` extensions.
+`docker/postgres/Dockerfile` builds such an image; the tests use it.
+
+## Development
+
+```sh
+uv sync
+uv run ruff check && uv run ruff format --check
+uv run pytest -q
+```
+
+Tests need Docker. They build `docker/postgres` (host networking, so apt can reach its
+mirrors) and start it with Testcontainers; each test gets its own freshly migrated
+database. If Testcontainers cannot find the Docker socket, the tests take it from the
+active `docker context`; set `DOCKER_HOST` to override. The embeddings service is
+replaced by a deterministic fake (`tests/fakes.py`); nothing calls the network.
