@@ -2,6 +2,7 @@ import pytest
 
 from agent_memory.embedding import EmbeddingUnavailable
 from agent_memory.model import Fact, InvalidInput, Kind, Provenance, SecretRejected, SourceKind
+from tests.fake_secrets import FAKE_SECRETS
 
 AGENT = Provenance(actor="codex@mac", source_kind=SourceKind.AGENT_TOOL, source_ref={"s": 1})
 
@@ -176,7 +177,7 @@ def test_episodes_with_secrets_are_rejected(store):
             profile="coding",
             client="claude",
             session_id="s1",
-            excerpt="here is my key ghp_1234567890abcdefghijklmnopqrstuvwxyzAB",
+            excerpt="here is my key " + FAKE_SECRETS["github-pat"],
             tainted=False,
         )
 
