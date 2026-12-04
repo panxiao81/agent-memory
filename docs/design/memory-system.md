@@ -221,6 +221,6 @@ v1 五条规则 [已定]：
 - **只包一层 API**：agent 只接触记忆服务，数据库和向量接口的凭证只在服务端（ESO 注入），agent 和本机都拿不到。
   - 三个 CLI 直连远程 MCP：`https://memory.lab.ddupan.top/mcp`（streamable HTTP），单独的端点，不挂到 `ai.lab` 的聚合 MCP 上，以免把无关工具塞进每个会话的上下文。
   - `memctl` 只做 agent 不该直接做的事：给 `SessionStart` hook 取核心记忆（`core`），给人导出（`export`）和彻底删除（`purge`，走服务的管理接口，不直连数据库）。
-- **鉴权**：OAuth，授权服务器是 iam-login，记忆服务只做资源服务器（校验签名、受众、是否本人）。iam-login 已在 [PR #44](https://github.com/ddupan/iam-login/pull/44) 支持 CIMD 和按 `resource` 签发受众（配置白名单，名单外返回 `invalid_target`）。codex、agy 走 CIMD；Claude Code 因回调地址是 `localhost`（iam-login 授权时只认 `127.0.0.1`/`[::1]`）走预注册的 `mcp` 客户端并带 `resource`。写入者取 MCP 握手时客户端自报的名称，按 ADR 0001 只作出处，不是安全边界。
+- **鉴权**：OAuth，授权服务器是 iam-login，记忆服务只做资源服务器（校验签名、受众、是否本人）。iam-login 已在 [PR #44](https://github.com/ddupan/iam-login/pull/44) 支持 CIMD 和按 `resource` 签发受众（配置白名单，名单外返回 `invalid_target`）。codex、agy 走 CIMD；Claude Code 因回调地址是 `localhost`（iam-login 授权时只认 `127.0.0.1`/`[::1]`）走预注册的 `mcp` 客户端并带 `resource`。记忆服务校验签名（RS256，iam-login 的 `/oauth2/jwks`）、签发者、受众（`aud` 必须是 `https://memory.lab.ddupan.top/mcp`）、有效期，并只接受配置里列出的 `sub`（本人）。写入者（`actor`）取自令牌的 `client_id|sub`，`source_kind` 一律为 `agent_tool`，都不是工具参数；按 ADR 0001 只作出处，不是安全边界。上线前提：iam-login 生产配置的 `iam.authorization-server.resources` 要加上这个 URL，否则带 `resource` 的请求会得到 `invalid_target`。
 - **数据库**：pg-prod 上通过 Ayatori 申请 tenant `agent_memory`，扩展 `vector`、`pgroonga`、`btree_gist`；前提是先用 shared-postgresql 的 ansible 给所有 PG 节点装上 pgvector 和 PGroonga 的软件包。应用走 PgBouncer（6432），会话级参数用 `SET LOCAL`。
 - **客户端配置**：三个 CLI 的 MCP 和 hook 配置进 dotfiles（stow 管理）。

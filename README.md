@@ -6,16 +6,26 @@ event log, searched with PGroonga full text plus vectors fused by RRF.
 
 Design and its reasons: `docs/design/memory-system.md` (backed by the notes in
 `docs/research/` and the full-text experiment in `experiments/zh-fts/`), decisions in
-`docs/adr/`, terms in `GLOSSARY.md`. This repo currently holds the storage layer:
+`docs/adr/`, terms in `GLOSSARY.md`. This repo holds:
 
-- `src/agent_memory/migrations/` — schema (yoyo); apply with `agent_memory.migrate.migrate(url)`.
-- `src/agent_memory/store.py` — `MemoryStore`: remember / forget / invalidate / restore /
-  get / history / search / core / backfill_embeddings.
-- `src/agent_memory/embedding.py` — `Embedder` interface and the OpenAI-compatible
-  `/v1/embeddings` client (`OpenAIEmbedder.from_env()` reads `AGENT_MEMORY_EMBEDDINGS_URL`,
-  `AGENT_MEMORY_EMBEDDINGS_API_KEY`, `AGENT_MEMORY_EMBEDDINGS_MODEL`).
+- `src/agent_memory/server.py` — the MCP server (streamable HTTP at `/mcp`), an OAuth
+  resource server for iam-login tokens (`auth.py`), plus unauthenticated `/healthz`.
+- `src/agent_memory/store.py` — `MemoryStore`, the domain operations behind the tools.
+- `src/agent_memory/migrations/` — schema (yoyo).
 
-The MCP server, `memctl`, auth and deployment come in later changes.
+`memctl`, deployment and cleanup come in later changes.
+
+## Running
+
+```sh
+agent-memory migrate   # AGENT_MEMORY_DATABASE_URL; connect directly, not through PgBouncer
+agent-memory serve
+```
+
+`serve` reads its configuration from the environment (`src/agent_memory/settings.py`
+lists every variable and exits naming whatever is missing): database URL, embeddings
+endpoint and key, the public base URL (the MCP resource is that URL plus `/mcp`), the
+OAuth issuer and JWKS URI, and the token `sub` values allowed to use the service.
 
 ## Requirements
 
