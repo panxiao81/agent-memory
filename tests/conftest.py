@@ -7,9 +7,11 @@ from pathlib import Path
 
 import psycopg
 import pytest
+from psycopg_pool import ConnectionPool
 from testcontainers.community.postgres import PostgresContainer
 from testcontainers.core.image import DockerImage
 
+from agent_memory.db import open_pool
 from agent_memory.migrate import migrate
 from agent_memory.store import MemoryStore
 from tests.fakes import FakeEmbedder
@@ -82,5 +84,12 @@ def embedder() -> FakeEmbedder:
 
 
 @pytest.fixture
-def store(database: str, embedder: FakeEmbedder) -> MemoryStore:
-    return MemoryStore(database, embedder)
+def pool(database: str) -> Iterator[ConnectionPool]:
+    pool = open_pool(database, max_size=4)
+    yield pool
+    pool.close()
+
+
+@pytest.fixture
+def store(pool: ConnectionPool, embedder: FakeEmbedder) -> MemoryStore:
+    return MemoryStore(pool, embedder)
