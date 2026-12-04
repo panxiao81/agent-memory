@@ -17,10 +17,9 @@ from uuid import UUID, uuid4
 
 import psycopg
 from pgvector import HalfVector
-from pgvector.psycopg import register_vector
 from psycopg import sql
-from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
+from psycopg_pool import ConnectionPool
 
 from agent_memory.embedding import Embedder, EmbeddingUnavailable, Purpose
 from agent_memory.model import (
@@ -62,17 +61,16 @@ Conn = psycopg.Connection[Row]
 class MemoryStore:
     def __init__(
         self,
-        database_url: str,
+        pool: ConnectionPool[Conn],
         embedder: Embedder,
         *,
-        connect_timeout_seconds: int = 5,
         statement_timeout_ms: int = 10_000,
         secret_scanner: GitleaksScanner | None = None,
     ) -> None:
-        self._url = database_url
+        """``pool`` comes from ``agent_memory.db.open_pool``; the caller owns and closes it."""
+        self._pool = pool
         self._secrets = secret_scanner or GitleaksScanner()
         self._embedder = embedder
-        self._connect_timeout = connect_timeout_seconds
         self._statement_timeout = statement_timeout_ms
 
     # -- writes ---------------------------------------------------------------
@@ -482,20 +480,13 @@ class MemoryStore:
 
     @contextmanager
     def _transaction(self) -> Iterator[Conn]:
-        with psycopg.connect(
-            self._url,
-            connect_timeout=self._connect_timeout,
-            row_factory=dict_row,
-            autocommit=True,
-        ) as conn:
-            register_vector(conn)
-            with conn.transaction():
-                # set_config(..., true) is SET LOCAL: safe behind a transaction-mode pooler.
-                conn.execute(
-                    "SELECT set_config('statement_timeout', %s, true)",
-                    [str(self._statement_timeout)],
-                )
-                yield conn
+        with self._pool.connection() as conn, conn.transaction():
+            # set_config(..., true) is SET LOCAL: safe behind a transaction-mode pooler.
+            conn.execute(
+                "SELECT set_config('statement_timeout', %s, true)",
+                [str(self._statement_timeout)],
+            )
+            yield conn
 
     def _embed_or_none(self, texts: list[str], purpose: Purpose) -> list[list[float]] | None:
         try:

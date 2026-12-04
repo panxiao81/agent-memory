@@ -8,8 +8,10 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "fastmcp>=4.2.6",
     "openai>=3.63.0",
     "pgvector>=0.5.1",
+    "psycopg-pool>=3.3.3",
     "psycopg[binary]>=3.3.9",
     "yoyo-migrations>=9.0.0",
 ]

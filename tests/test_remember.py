@@ -140,8 +140,8 @@ def test_inline_gitleaks_allow_does_not_exempt_content(store):
         store.remember(fact(FAKE_SECRETS["github-pat"] + "  # gitleaks:allow"), AGENT)
 
 
-def test_write_is_rejected_when_the_secret_scanner_is_unavailable(database, embedder):
-    store = MemoryStore(database, embedder, secret_scanner=GitleaksScanner("/nonexistent/gitleaks"))
+def test_write_is_rejected_when_the_secret_scanner_is_unavailable(pool, embedder):
+    store = MemoryStore(pool, embedder, secret_scanner=GitleaksScanner("/nonexistent/gitleaks"))
 
     with pytest.raises(SecretScanUnavailable, match="not found"):
         store.remember(fact("A harmless fact"), AGENT)
@@ -152,12 +152,12 @@ def test_write_is_rejected_when_the_secret_scanner_is_unavailable(database, embe
     assert store.history() == ()
 
 
-def test_write_is_rejected_when_the_secret_scanner_hangs(database, embedder, tmp_path):
+def test_write_is_rejected_when_the_secret_scanner_hangs(pool, embedder, tmp_path):
     hanging = tmp_path / "gitleaks"
     hanging.write_text("#!/bin/sh\nsleep 5\n")
     hanging.chmod(0o755)
     store = MemoryStore(
-        database,
+        pool,
         embedder,
         secret_scanner=GitleaksScanner(str(hanging), timeout_seconds=0.3),
     )
