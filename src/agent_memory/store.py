@@ -23,7 +23,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 from agent_memory.embedding import Embedder, EmbeddingUnavailable, Purpose
-from agent_memory.guard import find_secret, taint_reasons
+from agent_memory.guard import find_secret
 from agent_memory.model import (
     Conflict,
     CoreMemory,
@@ -87,9 +87,6 @@ class MemoryStore:
         """Store a new active memory, retiring ``supersedes`` and the current value of
         ``fact.subject_key`` (in any profile) in the same transaction."""
         _reject_secrets(fact.content, *fact.tags, fact.subject_key or "")
-        reasons = taint_reasons(fact.content)
-        if provenance.tainted:
-            reasons = ("declared", *reasons)
         vector = self._embed_or_none([fact.content], Purpose.DOCUMENT)
         batch = batch_id or uuid4()
 
@@ -97,8 +94,11 @@ class MemoryStore:
             _require_profile(conn, fact.profile)
             new_id: UUID = conn.execute("SELECT uuidv7() AS id").fetchone()["id"]
             to_retire = _lock_rows_to_supersede(conn, supersedes, fact.subject_key)
+            # Taint is one-way: replacing a tainted memory must not launder it.
+            tainted = provenance.tainted
             for old_id in to_retire:
                 before = _fetch_memory_row(conn, old_id)
+                tainted = tainted or before["tainted"]
                 after = conn.execute(
                     """
                     UPDATE memory
@@ -148,7 +148,7 @@ class MemoryStore:
                         "source_kind": provenance.source_kind.value,
                         "source_ref": Jsonb(dict(provenance.source_ref)),
                         "actor": provenance.actor,
-                        "tainted": bool(reasons),
+                        "tainted": tainted,
                     },
                 ).fetchone()
             except psycopg.errors.ExclusionViolation as e:
@@ -170,8 +170,7 @@ class MemoryStore:
             id=new_id,
             batch_id=batch,
             superseded=tuple(to_retire),
-            tainted=bool(reasons),
-            taint_reasons=reasons,
+            tainted=tainted,
             embedded=vector is not None,
             similar=similar,
         )

@@ -138,7 +138,7 @@ def test_tainted_memories_are_searchable_and_flagged(store):
             kind=Kind.REFERENCE,
             profile="coding",
         ),
-        AGENT,
+        Provenance(actor="agy@mac", source_kind=SourceKind.AGENT_TOOL, tainted=True),
     )
 
     hit = next(h for h in store.search("release notes").memories if h.memory.id == m.id)
