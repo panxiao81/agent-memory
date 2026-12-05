@@ -12,8 +12,11 @@ Design and its reasons: `docs/design/memory-system.md` (backed by the notes in
   resource server for iam-login tokens (`auth.py`), plus unauthenticated `/healthz`.
 - `src/agent_memory/store.py` — `MemoryStore`, the domain operations behind the tools.
 - `src/agent_memory/migrations/` — schema (yoyo).
+- `Dockerfile` — the service image, published by CI (`.github/workflows/ci.yml`) to
+  `ghcr.io/panxiao81/agent-memory:sha-<short>` from `main`. Deployment manifests live in
+  homelab-infra `apps/agent-memory/`.
 
-`memctl`, deployment and cleanup come in later changes.
+`memctl` and cleanup come in later changes.
 
 ## Running
 
@@ -33,15 +36,10 @@ OAuth issuer and JWKS URI, and the token `sub` values allowed to use the service
   `docker/postgres/Dockerfile` builds such an image; the tests use it.
 - The [gitleaks](https://github.com/gitleaks/gitleaks) binary. Every write is scanned
   with it and rejected if the scan cannot run (`src/agent_memory/secret_scan.py`;
-  `AGENT_MEMORY_GITLEAKS_BIN` overrides the default `gitleaks` on `PATH`). The service
-  image must ship it; copy it from the official image through a named stage so a
-  dependency bot can bump the tag:
-
-  ```dockerfile
-  FROM ghcr.io/gitleaks/gitleaks:v8.30.1 AS gitleaks
-  # ... later, in the runtime stage:
-  COPY --from=gitleaks /usr/bin/gitleaks /usr/local/bin/gitleaks
-  ```
+  `AGENT_MEMORY_GITLEAKS_BIN` overrides the default `gitleaks` on `PATH`). The image
+  copies it from the official image through the `gitleaks` stage of the `Dockerfile`,
+  whose tag is the one version used everywhere: CI extracts the test binary from that
+  stage too.
 
 ## Development
 
